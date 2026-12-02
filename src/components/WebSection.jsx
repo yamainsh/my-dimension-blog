@@ -11,7 +11,7 @@ export function NavBar() {
       style={{ '--intro-d': '120ms' }}
     >
       <nav className="frosted-nav max-w-5xl mx-auto rounded-full px-4 sm:px-5 py-2.5 flex items-center justify-between">
-        {/* Brand */}
+        {/* Brand + Techup.th Badge */}
         <a
           href="#hero"
           className="flex items-center gap-2.5 text-left"
@@ -21,7 +21,26 @@ export function NavBar() {
           <span className="text-sm font-semibold tracking-tight text-white">
             My-Dimension
           </span>
+          <span className="hidden sm:inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-amber-200">
+            Techup.th
+          </span>
         </a>
+
+        {/* Desktop Center Menu */}
+        <div className="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-300">
+          <a href="#hero" className="hover:text-white transition">
+            Overview
+          </a>
+          <a href="#journal" className="hover:text-white transition">
+            Space &amp; Time
+          </a>
+          <a href="#journal" className="hover:text-white transition">
+            Engineering
+          </a>
+          <a href="#author" className="hover:text-white transition">
+            About
+          </a>
+        </div>
 
         {/* Right Controls: Log in & Sign up */}
         <div className="flex items-center gap-2">
@@ -55,19 +74,51 @@ export function NavBar() {
 
       {/* Mobile Dropdown Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden frosted-nav max-w-5xl mx-auto mt-2.5 rounded-3xl p-4 flex flex-col gap-2.5">
-          <button
-            type="button"
-            className="glass-pill w-full rounded-full py-2.5 text-xs font-medium text-white cursor-pointer"
-          >
-            Log in
-          </button>
-          <button
-            type="button"
-            className="btn-ivory w-full rounded-full py-2.5 text-xs font-semibold cursor-pointer"
-          >
-            Sign up
-          </button>
+        <div className="md:hidden frosted-nav max-w-5xl mx-auto mt-2.5 rounded-3xl p-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-1 text-xs font-medium text-zinc-300 pb-2 border-b border-white/10">
+            <a
+              href="#hero"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
+            >
+              Overview
+            </a>
+            <a
+              href="#journal"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
+            >
+              Space &amp; Time
+            </a>
+            <a
+              href="#journal"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
+            >
+              Engineering
+            </a>
+            <a
+              href="#author"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
+            >
+              About
+            </a>
+          </div>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              className="glass-pill w-full rounded-full py-2.5 text-xs font-medium text-white cursor-pointer"
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              className="btn-ivory w-full rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+            >
+              Sign up
+            </button>
+          </div>
         </div>
       )}
     </header>
