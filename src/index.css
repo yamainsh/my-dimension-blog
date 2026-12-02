@@ -143,6 +143,7 @@
   letter-spacing: -0.036em;
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F4F6 55%, #A1A1AA 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.9));
 }
@@ -290,4 +291,37 @@
     -webkit-mask-image: linear-gradient(to right, #000 55%, rgba(0, 0, 0, 0.65) 80%, transparent 99%);
     mask-image: linear-gradient(to right, #000 55%, rgba(0, 0, 0, 0.65) 80%, transparent 99%);
   }
+}
+
+.scroll-glide {
+  opacity: 0;
+  transform: translateY(46px) scale(0.97);
+  filter: blur(12px);
+  transition:
+    opacity 1.35s var(--ease-apple),
+    transform 1.35s var(--ease-apple),
+    filter 1.35s var(--ease-apple);
+  transition-delay: var(--d, 0ms);
+}
+.scroll-glide.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+}
+
+@keyframes cardGlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(38px) scale(0.97);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+.card-stagger {
+  animation: cardGlideIn 1.05s var(--ease-apple) both;
+  animation-delay: var(--d, 0ms);
 }
