@@ -230,3 +230,59 @@
   pointer-events: none;
   transform: translateY(8px);
 }
+
+.section-heading {
+  font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.luxury-card {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(18, 19, 28, 0.66) 0%, rgba(7, 8, 14, 0.84) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px -20px rgba(0, 0, 0, 0.88);
+  backdrop-filter: saturate(160%) blur(26px);
+  -webkit-backdrop-filter: saturate(160%) blur(26px);
+  overflow: hidden;
+  transition: transform 0.65s var(--ease-apple), box-shadow 0.65s var(--ease-apple);
+}
+.luxury-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.10), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.luxury-card:hover::before {
+  opacity: 1;
+}
+.luxury-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 36px 80px -18px rgba(0, 0, 0, 0.95);
+}
+.luxury-card .photo-zoom {
+  transition: transform 1.1s var(--ease-apple);
+}
+.luxury-card:hover .photo-zoom {
+  transform: scale(1.06);
+}
+
+.featured-img-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+}
+@media (min-width: 1024px) {
+  .featured-img-fade {
+    -webkit-mask-image: linear-gradient(to right, #000 55%, rgba(0, 0, 0, 0.65) 80%, transparent 99%);
+    mask-image: linear-gradient(to right, #000 55%, rgba(0, 0, 0, 0.65) 80%, transparent 99%);
+  }
+}

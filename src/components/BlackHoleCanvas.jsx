@@ -107,28 +107,27 @@ const BLACK_HOLE_FRAG = `
     d = vec3(d.x, d.y * ct - d.z * st, d.y * st + d.z * ct);
 
     vec3 sky = vec3(0.0);
-    sky += starLayer(d, 480.0, 0.935, 0.15, 19.0, 0.85);
-    sky += starLayer(d + vec3(0.13, -0.07, 0.21), 220.0, 0.968, 0.12, 15.0, 1.20);
 
-    vec3 pHero = d * 96.0;
+    // Pure deep-space starfield
+    sky += starLayer(d, 480.0, 0.942, 0.12, 20.0, 0.55);
+    sky += starLayer(d + vec3(0.13, -0.07, 0.21), 220.0, 0.972, 0.11, 16.0, 0.85);
+
+    // Hero stars with delicate JWST diffraction spikes
+    vec3 pHero = d * 92.0;
     vec3 cHero = floor(pHero);
     vec3 fHero = fract(pHero) - 0.5;
     vec3 rH = hash33(cHero + 41.7);
-    if (rH.x > 0.991) {
+    if (rH.x > 0.989) {
       vec3 diff = fHero - (rH - 0.5) * 0.52;
       float dist = length(diff);
       float core = smoothstep(0.08, 0.003, dist);
-      float halo = exp(-dist * 10.0) * 0.45;
+      float halo = exp(-dist * 10.5) * 0.40;
+      float spikeH = exp(-abs(diff.y) * 62.0) * exp(-abs(diff.x) * 8.5);
+      float spikeV = exp(-abs(diff.x) * 62.0) * exp(-abs(diff.y) * 8.5);
+      float spikes = (spikeH + spikeV) * 0.42;
       float tw = 0.84 + 0.16 * sin(uTime * 1.1 + rH.z * 50.0);
-      sky += starColor(rH.y) * (core * 1.45 + halo) * tw * 1.25;
+      sky += starColor(rH.y) * (core * 1.35 + halo + spikes) * tw * 1.10;
     }
-
-    float galCoord = d.y * 0.86 + d.x * 0.36 - d.z * 0.15;
-    float bandMask = exp(-galCoord * galCoord * 8.5);
-    float cloud1 = fbm4(d * 3.6 + vec3(1.4 + uTime * 0.015, -0.5, 0.9));
-    float cloud2 = fbm4(d * 7.8 + vec3(-2.1, 1.3, 3.2));
-    float darkRift = smoothstep(0.36, 0.72, cloud2);
-    sky += uColorNeb * bandMask * cloud1 * (1.0 - 0.55 * darkRift) * 0.80;
 
     return sky;
   }
@@ -363,8 +362,8 @@ const COMPOSITE_FRAG = `
     col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
     col = pow(clamp(col, 0.0, 1.0), vec3(0.96));
 
-    float vig = smoothstep(1.15, 0.25, length(dir * vec2(1.2, 1.0)));
-    col *= mix(0.62, 1.0, vig);
+    float vig = smoothstep(1.22, 0.28, length(dir * vec2(1.1, 1.0)));
+    col *= mix(0.78, 1.0, vig);
 
     float grain = (rand(vUv * 800.0 + fract(uTime)) - 0.5) * 0.016;
     col = clamp(col + grain, 0.0, 1.0);
@@ -530,11 +529,13 @@ export function BlackHoleCanvas() {
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('resize', onResize)
 
-    const clock = new THREE.Clock()
+    const timer = new THREE.Timer()
+    timer.connect(document)
     let rafId = 0
 
-    const renderLoop = () => {
-      const dt = Math.min(clock.getDelta(), 0.05)
+    const renderLoop = (timestamp) => {
+      timer.update(timestamp)
+      const dt = Math.min(timer.getDelta(), 0.05)
       bhUniforms.uTime.value += dt
       compUniforms.uTime.value += dt
 
@@ -559,10 +560,11 @@ export function BlackHoleCanvas() {
       rafId = requestAnimationFrame(renderLoop)
     }
 
-    renderLoop()
+    rafId = requestAnimationFrame(renderLoop)
 
     return () => {
       cancelAnimationFrame(rafId)
+      timer.dispose()
       container.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointermove', onPointerMove)
