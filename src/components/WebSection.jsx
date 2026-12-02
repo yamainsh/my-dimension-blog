@@ -78,13 +78,13 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative h-screen min-h-[680px] w-full flex flex-col justify-between overflow-hidden bg-black"
+      className="relative h-screen min-h-170 w-full flex flex-col justify-between overflow-hidden bg-black"
     >
       {/* Real-Time Three.js Black Hole Background */}
       <BlackHoleCanvas />
 
       {/* Smooth bottom gradient fade into pure black */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[1] bg-gradient-to-t from-black via-black/65 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 z-1 bg-linear-to-t from-black via-black/65 to-transparent" />
 
       {/* Top Stage: Eyebrow Pill */}
       <div className="ui-chrome pointer-events-none relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-26 text-center">
@@ -135,8 +135,8 @@ export function HeroSection() {
           className="intro-item hidden sm:flex pt-1 flex-col items-center"
           style={{ '--intro-d': '860ms' }}
         >
-          <div className="w-[1px] h-5 bg-white/15 overflow-hidden relative">
-            <div className="scroll-droplet w-full h-2.5 bg-gradient-to-b from-transparent via-amber-100 to-transparent" />
+          <div className="w-px h-5 bg-white/15 overflow-hidden relative">
+            <div className="scroll-droplet w-full h-2.5 bg-linear-to-b from-transparent via-amber-100 to-transparent" />
           </div>
         </div>
       </div>
