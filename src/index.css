@@ -276,6 +276,11 @@
   transform: scale(1.06);
 }
 
+.card-img-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 52%, rgba(0, 0, 0, 0.7) 76%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 52%, rgba(0, 0, 0, 0.7) 76%, transparent 98%);
+}
+
 .featured-img-fade {
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
   mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
