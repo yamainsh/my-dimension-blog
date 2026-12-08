@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
 import * as THREE from 'three'
 
 const GARGANTUA_PALETTE = {
@@ -185,11 +185,12 @@ const BLACK_HOLE_FRAG = `
 
   void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
-    uv.y -= 0.055;
+    float portrait = smoothstep(1.0, 1.55, uRes.y / max(uRes.x, 1.0));
+    uv.y -= mix(0.055, 0.24, portrait);
 
     float yaw = uCamAngles.x;
     float pitch = uCamAngles.y;
-    float camDist = 22.8;
+    float camDist = mix(22.8, 19.6, portrait);
 
     vec3 ro = vec3(
       camDist * cos(pitch) * sin(yaw),
@@ -375,8 +376,18 @@ const COMPOSITE_FRAG = `
   }
 `
 
-export function BlackHoleCanvas() {
+export function BlackHoleCanvas({ ref = null }) {
   const canvasHostRef = useRef(null)
+  const controlsApiRef = useRef(null)
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      setVelocity: (vYaw, vPitch) => controlsApiRef.current?.setVelocity(vYaw, vPitch),
+      reset: () => controlsApiRef.current?.reset(),
+    }),
+    [],
+  )
 
   useEffect(() => {
     const container = canvasHostRef.current
@@ -492,9 +503,28 @@ export function BlackHoleCanvas() {
     let curPitch = 0.085
     let dragYaw = 0.0
     let dragPitch = 0.085
+    let velYaw = 0.0
+    let velPitch = 0.0
     let isDragging = false
     let lastX = 0
     let lastY = 0
+
+    const clampPitch = (value) => Math.max(-0.48, Math.min(0.68, value))
+
+    controlsApiRef.current = {
+      setVelocity: (vYaw, vPitch) => {
+        velYaw = vYaw
+        velPitch = vPitch
+      },
+      reset: () => {
+        velYaw = 0.0
+        velPitch = 0.0
+        dragYaw = 0.0
+        dragPitch = 0.085
+        targetYaw = 0.0
+        targetPitch = 0.085
+      },
+    }
 
     const onPointerDown = (e) => {
       if (e.pointerType === 'touch') return
@@ -513,7 +543,9 @@ export function BlackHoleCanvas() {
         lastX = e.clientX
         lastY = e.clientY
         dragYaw -= dx * 0.0042
-        dragPitch = Math.max(-0.48, Math.min(0.68, dragPitch + dy * 0.0036))
+        dragPitch = clampPitch(dragPitch + dy * 0.0036)
+        targetYaw = dragYaw
+        targetPitch = dragPitch
       } else {
         const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5
         const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5
@@ -538,6 +570,7 @@ export function BlackHoleCanvas() {
 
     container.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('resize', onResize)
 
@@ -554,10 +587,21 @@ export function BlackHoleCanvas() {
       bhUniforms.uTime.value += dt
       compUniforms.uTime.value += dt
 
+      const isInteracting = isDragging || velYaw !== 0 || velPitch !== 0
+
+      if (velYaw !== 0 || velPitch !== 0) {
+        dragYaw += velYaw * dt
+        dragPitch = clampPitch(dragPitch + velPitch * dt)
+        targetYaw = dragYaw
+        targetPitch = dragPitch
+      }
+
       const goalYaw = isDragging ? dragYaw : targetYaw
       const goalPitch = isDragging ? dragPitch : targetPitch
-      curYaw += (goalYaw - curYaw) * 0.05
-      curPitch += (goalPitch - curPitch) * 0.05
+      const followRate = isInteracting ? 18 : 7
+      const alpha = 1 - Math.exp(-followRate * dt)
+      curYaw += (goalYaw - curYaw) * alpha
+      curPitch += (goalPitch - curPitch) * alpha
       bhUniforms.uCamAngles.value.set(curYaw, curPitch)
 
       renderer.setRenderTarget(rtScene)
@@ -579,7 +623,17 @@ export function BlackHoleCanvas() {
         return
       }
 
-      if (minFrameMs === 0 || timestamp - lastRenderMs >= minFrameMs) {
+      const goalYaw = isDragging ? dragYaw : targetYaw
+      const goalPitch = isDragging ? dragPitch : targetPitch
+      const isSettling =
+        isDragging ||
+        velYaw !== 0 ||
+        velPitch !== 0 ||
+        Math.abs(goalYaw - curYaw) > 0.0015 ||
+        Math.abs(goalPitch - curPitch) > 0.0015
+      const activeMinFrameMs = isSettling ? 0 : minFrameMs
+
+      if (activeMinFrameMs === 0 || timestamp - lastRenderMs >= activeMinFrameMs) {
         lastRenderMs = timestamp
         renderFrame(timestamp)
       }
@@ -614,11 +668,13 @@ export function BlackHoleCanvas() {
     }
 
     return () => {
+      controlsApiRef.current = null
       observer.disconnect()
       cancelAnimationFrame(rafId)
       timer.dispose()
       container.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('resize', onResize)
       quadGeo.dispose()

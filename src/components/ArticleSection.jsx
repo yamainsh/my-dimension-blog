@@ -236,12 +236,18 @@ function ArticleSection() {
                 >
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
-                <SelectContent className="bg-zinc-950 border-white/10 text-white rounded-2xl">
+                <SelectContent
+                  position="popper"
+                  side="bottom"
+                  sideOffset={6}
+                  align="start"
+                  className="bg-zinc-950 border-white/10 text-white rounded-2xl p-1.5"
+                >
                   {CATEGORIES.map((category) => (
                     <SelectItem
                       key={category}
                       value={category}
-                      className="text-sm text-zinc-200 focus:bg-white/10 focus:text-white rounded-xl cursor-pointer"
+                      className="text-sm text-zinc-200 focus:bg-white/10 focus:text-white rounded-xl px-3 py-2 cursor-pointer"
                     >
                       {category}
                     </SelectItem>
