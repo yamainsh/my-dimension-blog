@@ -1,7 +1,7 @@
 export const blogPosts = [
   {
     id: 1,
-    image: '/img-carina.jpg',
+    image: '/img-carina.webp',
     category: 'Space & Time',
     title: 'Cosmic Cliffs & Immutability ในโลกของ React',
     description:
@@ -11,7 +11,7 @@ export const blogPosts = [
   },
   {
     id: 2,
-    image: '/img-pillars.jpg',
+    image: '/img-pillars.webp',
     category: 'Engineering',
     title: 'Pillars of Creation: สถาปัตยกรรม Component ที่ยั่งยืน',
     description:
@@ -21,7 +21,7 @@ export const blogPosts = [
   },
   {
     id: 3,
-    image: '/img-quintet.jpg',
+    image: '/img-quintet.webp',
     category: 'Design',
     title: 'Gravitational Harmony: ความงามของจังหวะและพื้นที่ว่าง',
     description:
@@ -31,7 +31,7 @@ export const blogPosts = [
   },
   {
     id: 4,
-    image: '/img-phantom.jpg',
+    image: '/img-phantom.webp',
     category: 'Space & Time',
     title: 'Event Loop กับทฤษฎีการบิดเบือนของเวลาใกล้ขอบฟ้าเหตุการณ์',
     description:
@@ -41,7 +41,7 @@ export const blogPosts = [
   },
   {
     id: 5,
-    image: '/img-ring-nebula.jpg',
+    image: '/img-ring-nebula.webp',
     category: 'Engineering',
     title: 'WebGL & GLSL Shaders: วาดหลุมดำแบบเรียลไทม์บนเบราว์เซอร์',
     description:
@@ -51,7 +51,7 @@ export const blogPosts = [
   },
   {
     id: 6,
-    image: '/img-deep-field.jpg',
+    image: '/img-deep-field.webp',
     category: 'Design',
     title: 'Obsidian UI: ศิลปะแห่งความมืดและการควบคุมแสงในงานออกแบบ',
     description:

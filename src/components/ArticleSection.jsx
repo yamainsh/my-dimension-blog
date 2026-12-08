@@ -100,7 +100,7 @@ function ArticleSection() {
           >
             <div className="lg:col-span-7 relative z-10 min-h-65 overflow-hidden">
               <img
-                src="/img-phantom.jpg"
+                src="/img-phantom.webp"
                 alt="Phantom Galaxy M74"
                 className="photo-zoom featured-img-fade absolute inset-0 w-full h-full object-cover"
               />
@@ -358,7 +358,7 @@ function ArticleSection() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-5 relative z-10">
               <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full shrink-0 ring-2 ring-white/20 overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
                 <img
-                  src="/profile-oreo.jpg"
+                  src="/profile-oreo.webp"
                   alt="Oreo Profile"
                   className="w-full h-full object-cover object-center"
                 />

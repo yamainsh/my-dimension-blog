@@ -325,3 +325,59 @@
   animation: cardGlideIn 1.05s var(--ease-apple) both;
   animation-delay: var(--d, 0ms);
 }
+
+/* Mobile GPU & Smooth Scrolling Optimizations */
+@media (max-width: 767px) {
+  .frosted-nav,
+  .glass-pill,
+  .luxury-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .scroll-glide {
+    transform: translateY(28px);
+    filter: none;
+    transition:
+      opacity 0.8s var(--ease-apple),
+      transform 0.8s var(--ease-apple);
+  }
+  .scroll-glide.in-view {
+    transform: translateY(0);
+    filter: none;
+  }
+
+  .card-stagger {
+    animation-name: mobileCardFade;
+    animation-duration: 0.7s;
+  }
+
+  .intro-item {
+    animation-name: mobileCardFade;
+    animation-duration: 0.85s;
+  }
+}
+
+@keyframes mobileCardFade {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-glide,
+  .card-stagger,
+  .intro-item,
+  .scroll-droplet {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
