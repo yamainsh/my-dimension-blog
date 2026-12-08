@@ -62,7 +62,7 @@ function ArticleSection() {
   }, [selectedCategory, searchQuery])
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
-  const matchesFilter = (post) => {
+  const filteredPosts = blogPosts.filter((post) => {
     const inCategory =
       selectedCategory === 'All' || post.category === selectedCategory
     const inSearch =
@@ -71,15 +71,7 @@ function ArticleSection() {
       post.description.toLowerCase().includes(normalizedQuery) ||
       post.category.toLowerCase().includes(normalizedQuery)
     return inCategory && inSearch
-  }
-  const hasVisiblePosts = blogPosts.some(matchesFilter)
-  const getStaggerDelay = (postIndex) => {
-    let order = 0
-    for (let i = 0; i < postIndex; i += 1) {
-      if (matchesFilter(blogPosts[i])) order += 1
-    }
-    return `${order * 150}ms`
-  }
+  })
 
   return (
     <section
@@ -260,84 +252,28 @@ function ArticleSection() {
           </div>
         </div>
 
-        {/* Todo 3: Responsive CSS Grid rendering 6 BlogCards via Props */}
-        {hasVisiblePosts ? (
+        {/* Responsive CSS Grid rendering BlogCards via Array.map() */}
+        {filteredPosts.length > 0 ? (
           <div
             key={selectedCategory}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
-            {matchesFilter(blogPosts[0]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(0) }}>
+            {filteredPosts.map((post, index) => (
+              <div
+                key={post.id}
+                className="card-stagger"
+                style={{ '--d': `${index * 150}ms` }}
+              >
                 <BlogCard
-                  image={blogPosts[0].image}
-                  category={blogPosts[0].category}
-                  title={blogPosts[0].title}
-                  description={blogPosts[0].description}
-                  author={blogPosts[0].author}
-                  date={blogPosts[0].date}
+                  image={post.image}
+                  category={post.category}
+                  title={post.title}
+                  description={post.description}
+                  author={post.author}
+                  date={post.date}
                 />
               </div>
-            )}
-            {matchesFilter(blogPosts[1]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(1) }}>
-                <BlogCard
-                  image={blogPosts[1].image}
-                  category={blogPosts[1].category}
-                  title={blogPosts[1].title}
-                  description={blogPosts[1].description}
-                  author={blogPosts[1].author}
-                  date={blogPosts[1].date}
-                />
-              </div>
-            )}
-            {matchesFilter(blogPosts[2]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(2) }}>
-                <BlogCard
-                  image={blogPosts[2].image}
-                  category={blogPosts[2].category}
-                  title={blogPosts[2].title}
-                  description={blogPosts[2].description}
-                  author={blogPosts[2].author}
-                  date={blogPosts[2].date}
-                />
-              </div>
-            )}
-            {matchesFilter(blogPosts[3]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(3) }}>
-                <BlogCard
-                  image={blogPosts[3].image}
-                  category={blogPosts[3].category}
-                  title={blogPosts[3].title}
-                  description={blogPosts[3].description}
-                  author={blogPosts[3].author}
-                  date={blogPosts[3].date}
-                />
-              </div>
-            )}
-            {matchesFilter(blogPosts[4]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(4) }}>
-                <BlogCard
-                  image={blogPosts[4].image}
-                  category={blogPosts[4].category}
-                  title={blogPosts[4].title}
-                  description={blogPosts[4].description}
-                  author={blogPosts[4].author}
-                  date={blogPosts[4].date}
-                />
-              </div>
-            )}
-            {matchesFilter(blogPosts[5]) && (
-              <div className="card-stagger" style={{ '--d': getStaggerDelay(5) }}>
-                <BlogCard
-                  image={blogPosts[5].image}
-                  category={blogPosts[5].category}
-                  title={blogPosts[5].title}
-                  description={blogPosts[5].description}
-                  author={blogPosts[5].author}
-                  date={blogPosts[5].date}
-                />
-              </div>
-            )}
+            ))}
           </div>
         ) : (
           <div className="luxury-card py-16 text-center text-sm font-light text-zinc-400">
