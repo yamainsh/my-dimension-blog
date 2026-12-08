@@ -224,8 +224,7 @@ const BLACK_HOLE_FRAG = `
     float jitter = ign(gl_FragCoord.xy);
     pos += vel * (jitter * 0.05);
 
-    const int STEPS = 156;
-    for (int i = 0; i < STEPS; i++) {
+    for (int i = 0; i < RAY_STEPS; i++) {
       float r = length(pos);
       if (r < minR) {
         minR = r;
@@ -238,7 +237,11 @@ const BLACK_HOLE_FRAG = `
       }
       if (r > 50.0 || trans < 0.01) break;
 
-      float stepLen = clamp(r * 0.052, 0.026, 0.85);
+      #if IS_MOBILE == 1
+        float stepLen = clamp(r * 0.088, 0.042, 1.15);
+      #else
+        float stepLen = clamp(r * 0.052, 0.026, 0.85);
+      #endif
 
       vec3 prevPos = pos;
       vec3 midPos = pos + vel * (stepLen * 0.5);
@@ -379,12 +382,15 @@ export function BlackHoleCanvas() {
     const container = canvasHostRef.current
     if (!container) return
 
+    const isMobile = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     const renderer = new THREE.WebGLRenderer({
       antialias: false,
-      powerPreference: 'high-performance',
+      powerPreference: isMobile ? 'default' : 'high-performance',
       alpha: false,
     })
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 0.85 : 1.5)
     const initW = container.clientWidth || window.innerWidth
     const initH = container.clientHeight || window.innerHeight
     renderer.setPixelRatio(dpr)
@@ -433,6 +439,10 @@ export function BlackHoleCanvas() {
       uniforms: bhUniforms,
       vertexShader: BASE_VERT,
       fragmentShader: BLACK_HOLE_FRAG,
+      defines: {
+        RAY_STEPS: isMobile ? 84 : 156,
+        IS_MOBILE: isMobile ? 1 : 0,
+      },
     })
     const sceneBH = new THREE.Scene()
     sceneBH.add(new THREE.Mesh(quadGeo, matBH))
@@ -487,6 +497,7 @@ export function BlackHoleCanvas() {
     let lastY = 0
 
     const onPointerDown = (e) => {
+      if (e.pointerType === 'touch') return
       isDragging = true
       lastX = e.clientX
       lastY = e.clientY
@@ -495,6 +506,7 @@ export function BlackHoleCanvas() {
       isDragging = false
     }
     const onPointerMove = (e) => {
+      if (e.pointerType === 'touch') return
       if (isDragging) {
         const dx = e.clientX - lastX
         const dy = e.clientY - lastY
@@ -531,9 +543,12 @@ export function BlackHoleCanvas() {
 
     const timer = new THREE.Timer()
     timer.connect(document)
+    const minFrameMs = isMobile ? 1000 / 30 : 0
+    let lastRenderMs = 0
+    let isVisible = true
     let rafId = 0
 
-    const renderLoop = (timestamp) => {
+    const renderFrame = (timestamp) => {
       timer.update(timestamp)
       const dt = Math.min(timer.getDelta(), 0.05)
       bhUniforms.uTime.value += dt
@@ -556,13 +571,50 @@ export function BlackHoleCanvas() {
 
       renderer.setRenderTarget(null)
       renderer.render(sceneComp, orthoCam)
+    }
+
+    const renderLoop = (timestamp) => {
+      if (!isVisible) {
+        rafId = 0
+        return
+      }
+
+      if (minFrameMs === 0 || timestamp - lastRenderMs >= minFrameMs) {
+        lastRenderMs = timestamp
+        renderFrame(timestamp)
+      }
 
       rafId = requestAnimationFrame(renderLoop)
     }
 
-    rafId = requestAnimationFrame(renderLoop)
+    const startLoop = () => {
+      if (prefersReducedMotion || rafId) return
+      timer.reset()
+      rafId = requestAnimationFrame(renderLoop)
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting
+        if (isVisible) {
+          startLoop()
+        } else if (rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { threshold: 0.01 },
+    )
+    observer.observe(container)
+
+    if (prefersReducedMotion) {
+      renderFrame(performance.now())
+    } else {
+      startLoop()
+    }
 
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(rafId)
       timer.dispose()
       container.removeEventListener('pointerdown', onPointerDown)
@@ -587,7 +639,9 @@ export function BlackHoleCanvas() {
   return (
     <div
       ref={canvasHostRef}
-      className="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"
+      className="absolute inset-0 z-0 touch-pan-y md:touch-auto md:cursor-grab md:active:cursor-grabbing"
     />
   )
 }
+
+export default BlackHoleCanvas

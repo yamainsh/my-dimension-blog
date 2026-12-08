@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Globe, Mail, Menu, Send, X } from 'lucide-react'
-import { BlackHoleCanvas } from './BlackHoleCanvas'
+
+const BlackHoleCanvas = lazy(() => import('./BlackHoleCanvas'))
 
 export function NavBar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -129,10 +130,12 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative h-screen min-h-170 w-full flex flex-col justify-between overflow-hidden bg-black"
+      className="relative h-svh min-h-150 sm:min-h-170 w-full flex flex-col justify-between overflow-hidden bg-black"
     >
-      {/* Real-Time Three.js Black Hole Background */}
-      <BlackHoleCanvas />
+      {/* Real-Time Three.js Black Hole Background (Lazy-Loaded Chunk) */}
+      <Suspense fallback={<div className="absolute inset-0 z-0 bg-black" />}>
+        <BlackHoleCanvas />
+      </Suspense>
 
       {/* Smooth bottom gradient fade into pure black */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 z-1 bg-linear-to-t from-black via-black/65 to-transparent" />
