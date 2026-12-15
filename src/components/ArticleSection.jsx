@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import axios from 'axios'
+import { Loader2, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -8,17 +9,145 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { blogPosts } from '@/data/blogPosts'
 import { BlogCard } from './BlogCard'
 
+const POSTS_ENDPOINT = '/posts.json'
 const CATEGORIES = ['All', 'Space & Time', 'Engineering', 'Design']
+const POSTS_PER_PAGE = 6
+const SIMULATED_NETWORK_DELAY_MS = 260
+
+const formatPostDate = (isoDate) => {
+  if (!isoDate) return ''
+  const parsed = new Date(isoDate)
+  if (Number.isNaN(parsed.getTime())) return isoDate
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(parsed)
+}
+
+const waitWithSignal = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer)
+        reject(new DOMException('Aborted', 'AbortError'))
+      },
+      { once: true },
+    )
+  })
 
 function ArticleSection() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedKeyword, setDebouncedKeyword] = useState('')
+  const [page, setPage] = useState(1)
+  const [posts, setPosts] = useState([])
+  const [hasMore, setHasMore] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [error, setError] = useState(null)
+  const [retryCount, setRetryCount] = useState(0)
   const [sliderStyle, setSliderStyle] = useState({ width: 0, left: 0, ready: false })
   const tabRefs = useRef({})
   const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const timerId = setTimeout(() => {
+      const trimmed = searchQuery.trim()
+      setDebouncedKeyword((prev) => {
+        if (prev !== trimmed) {
+          setPage(1)
+        }
+        return trimmed
+      })
+    }, 300)
+
+    return () => clearTimeout(timerId)
+  }, [searchQuery])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const fetchPosts = async () => {
+      if (page === 1) {
+        setIsLoading(true)
+      } else {
+        setIsLoadingMore(true)
+      }
+      setError(null)
+
+      try {
+        const params = {
+          page,
+          limit: POSTS_PER_PAGE,
+        }
+        if (selectedCategory !== 'All') {
+          params.category = selectedCategory
+        }
+        if (debouncedKeyword) {
+          params.keyword = debouncedKeyword
+        }
+
+        const [response] = await Promise.all([
+          axios.get(POSTS_ENDPOINT, {
+            params,
+            signal: controller.signal,
+          }),
+          waitWithSignal(SIMULATED_NETWORK_DELAY_MS, controller.signal),
+        ])
+
+        const allPosts = Array.isArray(response.data?.posts) ? response.data.posts : []
+        const normalizedKeyword = debouncedKeyword.toLowerCase()
+
+        const matchedPosts = allPosts.filter((post) => {
+          const inCategory =
+            selectedCategory === 'All' || post.category === selectedCategory
+          const inKeyword =
+            !normalizedKeyword ||
+            post.title.toLowerCase().includes(normalizedKeyword) ||
+            post.description.toLowerCase().includes(normalizedKeyword) ||
+            post.category.toLowerCase().includes(normalizedKeyword) ||
+            (post.content && post.content.toLowerCase().includes(normalizedKeyword))
+          return inCategory && inKeyword
+        })
+
+        const totalPosts = matchedPosts.length
+        const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE))
+        const start = (page - 1) * POSTS_PER_PAGE
+        const fetchedPosts = matchedPosts.slice(start, start + POSTS_PER_PAGE)
+        const nextPage = page < totalPages ? page + 1 : null
+
+        setPosts((prev) => {
+          if (page === 1) return fetchedPosts
+          const existingIds = new Set(prev.map((item) => item.id))
+          const uniqueNewPosts = fetchedPosts.filter((item) => !existingIds.has(item.id))
+          return [...prev, ...uniqueNewPosts]
+        })
+        setHasMore(Boolean(nextPage) && page < totalPages)
+      } catch (err) {
+        if (
+          axios.isCancel(err) ||
+          err.name === 'CanceledError' ||
+          err.name === 'AbortError'
+        ) {
+          return
+        }
+        setError('ไม่สามารถโหลดบทความได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง')
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+          setIsLoadingMore(false)
+        }
+      }
+    }
+
+    fetchPosts()
+    return () => controller.abort()
+  }, [selectedCategory, debouncedKeyword, page, retryCount])
 
   useEffect(() => {
     const syncSlider = () => {
@@ -59,19 +188,18 @@ function ArticleSection() {
 
     targets.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [selectedCategory, searchQuery])
+  }, [selectedCategory, debouncedKeyword, posts.length])
 
-  const normalizedQuery = searchQuery.trim().toLowerCase()
-  const filteredPosts = blogPosts.filter((post) => {
-    const inCategory =
-      selectedCategory === 'All' || post.category === selectedCategory
-    const inSearch =
-      !normalizedQuery ||
-      post.title.toLowerCase().includes(normalizedQuery) ||
-      post.description.toLowerCase().includes(normalizedQuery) ||
-      post.category.toLowerCase().includes(normalizedQuery)
-    return inCategory && inSearch
-  })
+  const handleCategoryChange = (category) => {
+    if (category === selectedCategory) return
+    setSelectedCategory(category)
+    setPage(1)
+  }
+
+  const handleViewMore = () => {
+    if (isLoading || isLoadingMore || !hasMore) return
+    setPage((prev) => prev + 1)
+  }
 
   return (
     <section
@@ -108,10 +236,10 @@ function ArticleSection() {
 
               <div className="space-y-3.5">
                 <h2 className="section-heading text-2xl sm:text-3xl text-white">
-                  Event Loop กับทฤษฎีการบิดเบือนของเวลาใกล้ขอบฟ้าเหตุการณ์
+                  Event Horizon กับทฤษฎีการบิดเบือนของเวลาใกล้ขอบฟ้าเหตุการณ์
                 </h2>
                 <p className="text-sm font-light text-zinc-300/85 leading-[1.85]">
-                  ทำความเข้าใจการทำงานแบบ Asynchronous ใน JavaScript ผ่านมุมมองของแรงโน้มถ่วงและเส้นเวลาคู่ขนานรอบหลุมดำมวลยิ่งยวด
+                  ทำความเข้าใจปรากฏการณ์ Time Dilation เมื่อแรงโน้มถ่วงมหาศาลรอบหลุมดำมวลยิ่งยวดบิดเบือนกาลอวกาศและทำให้เวลาเดินช้าลง
                 </p>
               </div>
 
@@ -160,7 +288,7 @@ function ArticleSection() {
                       tabRefs.current[category] = el
                     }}
                     type="button"
-                    onClick={() => setSelectedCategory(category)}
+                    onClick={() => handleCategoryChange(category)}
                     className={
                       isActive
                         ? 'relative z-10 px-4 py-1.5 rounded-full text-xs font-semibold text-black transition-colors duration-300 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40'
@@ -229,7 +357,7 @@ function ArticleSection() {
               >
                 Category
               </label>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <Select value={selectedCategory} onValueChange={handleCategoryChange}>
                 <SelectTrigger
                   id="mobile-category-select"
                   className="w-full h-11 rounded-full border-0 bg-white/7 backdrop-blur-xl px-4 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] focus-visible:ring-1 focus-visible:ring-white/25"
@@ -258,28 +386,72 @@ function ArticleSection() {
           </div>
         </div>
 
-        {/* Responsive CSS Grid rendering BlogCards via Array.map() */}
-        {filteredPosts.length > 0 ? (
+        {/* Responsive CSS Grid rendering BlogCards from API via Array.map() */}
+        {isLoading ? (
           <div
-            key={selectedCategory}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            role="status"
+            aria-live="polite"
+            className="luxury-card py-20 flex flex-col items-center justify-center gap-3.5 text-zinc-300"
           >
-            {filteredPosts.map((post, index) => (
-              <div
-                key={post.id}
-                className="card-stagger"
-                style={{ '--d': `${index * 150}ms` }}
-              >
-                <BlogCard
-                  image={post.image}
-                  category={post.category}
-                  title={post.title}
-                  description={post.description}
-                  author={post.author}
-                  date={post.date}
-                />
+            <Loader2 className="w-7 h-7 animate-spin text-amber-200" />
+            <span className="text-sm font-light tracking-wide text-zinc-300">
+              Loading...
+            </span>
+          </div>
+        ) : error ? (
+          <div className="luxury-card py-16 px-6 flex flex-col items-center justify-center gap-4 text-center">
+            <p className="text-sm font-light text-zinc-300">{error}</p>
+            <button
+              type="button"
+              onClick={() => setRetryCount((prev) => prev + 1)}
+              className="glass-pill rounded-full px-5 py-2 text-xs font-medium text-white cursor-pointer"
+            >
+              ลองใหม่อีกครั้ง
+            </button>
+          </div>
+        ) : posts.length > 0 ? (
+          <div className="space-y-10">
+            <div
+              key={`${selectedCategory}-${debouncedKeyword}`}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {posts.map((post, index) => (
+                <div
+                  key={post.id}
+                  className="card-stagger"
+                  style={{ '--d': `${(index % POSTS_PER_PAGE) * 100}ms` }}
+                >
+                  <BlogCard
+                    image={post.image}
+                    category={post.category}
+                    title={post.title}
+                    description={post.description}
+                    author={post.author}
+                    date={formatPostDate(post.date)}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {hasMore && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={handleViewMore}
+                  disabled={isLoadingMore}
+                  className="glass-pill inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-xs sm:text-sm font-medium text-white hover:text-amber-100 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer transition"
+                >
+                  {isLoadingMore ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-amber-200" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <span>View More</span>
+                  )}
+                </button>
               </div>
-            ))}
+            )}
           </div>
         ) : (
           <div className="luxury-card py-16 text-center text-sm font-light text-zinc-400">
