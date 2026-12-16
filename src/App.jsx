@@ -1,14 +1,17 @@
-import { Footer, HeroSection, NavBar } from './components/WebSection'
-import ArticleSection from './components/ArticleSection'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { HomePage } from './pages/HomePage'
+import { ViewPostPage } from './pages/ViewPostPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 function App() {
   return (
-    <div className="min-h-screen bg-black text-[#F5F5F7]">
-      <NavBar />
-      <HeroSection />
-      <ArticleSection />
-      <Footer />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/post/:postId" element={<ViewPostPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
