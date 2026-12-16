@@ -903,7 +903,7 @@ export function InteractiveSpaceLab({ category = 'Space & Time' }) {
       </div>
 
       {/* Unobstructed Interactive Three.js 3D Viewport */}
-      <div className="relative h-80 sm:h-[420px] w-full bg-[#020204]">
+      <div className="relative h-80 sm:h-105 w-full bg-[#020204]">
         <div
           ref={mountRef}
           className="w-full h-full touch-none cursor-grab active:cursor-grabbing"

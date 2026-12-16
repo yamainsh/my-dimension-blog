@@ -263,7 +263,7 @@ export function ViewPostPage() {
   return (
     <div className="min-h-screen flex flex-col bg-black text-[#F5F5F7]">
       {/* Reading Progress Hairline */}
-      <div className="fixed top-0 inset-x-0 h-[2px] z-50 bg-white/5 pointer-events-none">
+      <div className="fixed top-0 inset-x-0 h-0.5 z-50 bg-white/5 pointer-events-none">
         <div
           className="h-full bg-linear-to-r from-amber-300 via-amber-200 to-white transition-[width] duration-75"
           style={{ width: `${readProgress}%` }}
@@ -289,7 +289,7 @@ export function ViewPostPage() {
         post && (
           <main className="flex-1 w-full">
             {/* Full-Bleed Cinematic Editorial Hero */}
-            <header className="relative w-full min-h-[470px] sm:min-h-[560px] flex flex-col justify-end overflow-hidden border-b border-white/8">
+            <header className="relative w-full min-h-117.5 sm:min-h-140 flex flex-col justify-end overflow-hidden border-b border-white/8">
               <img
                 src={post.image}
                 alt={post.title}
