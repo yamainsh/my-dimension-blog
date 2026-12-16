@@ -1,4 +1,7 @@
-export function BlogCard({ image, category, title, description, author, date }) {
+import { Link } from 'react-router-dom'
+import { Sparkles } from 'lucide-react'
+
+export function BlogCard({ id, image, category, title, description, author, date }) {
   const handleMouseMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
@@ -6,10 +9,11 @@ export function BlogCard({ image, category, title, description, author, date }) 
   }
 
   return (
-    <article
-      onMouseMove={handleMouseMove}
-      className="luxury-card h-full flex flex-col cursor-pointer group"
-    >
+    <Link to={`/post/${id}`} className="block h-full focus:outline-none">
+      <article
+        onMouseMove={handleMouseMove}
+        className="luxury-card h-full flex flex-col cursor-pointer group"
+      >
       {/* Frameless JWST Image with Bottom Alpha Fade */}
       <div className="relative z-10 h-52 overflow-hidden">
         <img
@@ -21,6 +25,10 @@ export function BlogCard({ image, category, title, description, author, date }) 
         />
         <span className="glass-pill absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] font-medium text-amber-100">
           {category}
+        </span>
+        <span className="glass-pill absolute top-4 right-4 inline-flex items-center gap-1 rounded-full border border-amber-200/25 px-2.5 py-1 text-[10px] font-medium text-amber-200">
+          <Sparkles className="w-3 h-3" />
+          <span>3D Lab</span>
         </span>
       </div>
 
@@ -47,7 +55,8 @@ export function BlogCard({ image, category, title, description, author, date }) 
           </span>
         </div>
       </div>
-    </article>
+      </article>
+    </Link>
   )
 }
 

@@ -1,8 +1,9 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Globe, Mail, Menu, Send, X } from 'lucide-react'
-import { MobileOrbitJoystick } from './MobileOrbitJoystick'
+import { MobileOrbitJoystick } from './three/MobileOrbitJoystick'
 
-const BlackHoleCanvas = lazy(() => import('./BlackHoleCanvas'))
+const BlackHoleCanvas = lazy(() => import('./three/BlackHoleCanvas'))
 
 export function NavBar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -15,8 +16,8 @@ export function NavBar() {
       <nav className="frosted-nav max-w-5xl mx-auto rounded-full px-4 sm:px-5 py-2.5 flex items-center justify-between">
         {/* Brand + Techup.th Badge */}
         <div className="flex items-center gap-2.5">
-          <a
-            href="#hero"
+          <Link
+            to="/"
             className="flex items-center gap-2.5 text-left"
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -24,7 +25,7 @@ export function NavBar() {
             <span className="text-sm font-semibold tracking-tight text-white">
               My-Dimension
             </span>
-          </a>
+          </Link>
           <a
             href="https://www.techupth.com/"
             target="_blank"
@@ -37,18 +38,18 @@ export function NavBar() {
 
         {/* Desktop Center Menu */}
         <div className="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-300">
-          <a href="#hero" className="hover:text-white transition">
+          <Link to="/" className="hover:text-white transition">
             Overview
-          </a>
-          <a href="#journal" className="hover:text-white transition">
+          </Link>
+          <Link to="/#journal" className="hover:text-white transition">
             Space &amp; Time
-          </a>
-          <a href="#journal" className="hover:text-white transition">
+          </Link>
+          <Link to="/#journal" className="hover:text-white transition">
             Engineering
-          </a>
-          <a href="#author" className="hover:text-white transition">
+          </Link>
+          <Link to="/#author" className="hover:text-white transition">
             About
-          </a>
+          </Link>
         </div>
 
         {/* Right Controls: Log in & Sign up */}
@@ -85,34 +86,34 @@ export function NavBar() {
       {mobileMenuOpen && (
         <div className="md:hidden frosted-nav max-w-5xl mx-auto mt-2.5 rounded-3xl p-4 flex flex-col gap-3">
           <div className="flex flex-col gap-1 text-xs font-medium text-zinc-300 pb-2 border-b border-white/10">
-            <a
-              href="#hero"
+            <Link
+              to="/"
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
             >
               Overview
-            </a>
-            <a
-              href="#journal"
+            </Link>
+            <Link
+              to="/#journal"
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
             >
               Space &amp; Time
-            </a>
-            <a
-              href="#journal"
+            </Link>
+            <Link
+              to="/#journal"
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
             >
               Engineering
-            </a>
-            <a
-              href="#author"
+            </Link>
+            <Link
+              to="/#author"
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-xl hover:bg-white/6 hover:text-white transition"
             >
               About
-            </a>
+            </Link>
           </div>
           <div className="flex flex-col gap-2">
             <button
@@ -188,18 +189,18 @@ export function HeroSection() {
           className="intro-item pointer-events-auto flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 pt-1"
           style={{ '--intro-d': '720ms' }}
         >
-          <button
-            type="button"
-            className="btn-ivory w-full sm:w-auto rounded-full px-6 py-2.5 text-xs sm:text-[13px] font-semibold cursor-pointer"
+          <a
+            href="#journal"
+            className="btn-ivory w-full sm:w-auto rounded-full px-6 py-2.5 text-xs sm:text-[13px] font-semibold cursor-pointer text-center"
           >
             Explore Journal
-          </button>
-          <button
-            type="button"
-            className="glass-pill w-full sm:w-auto rounded-full px-6 py-2.5 text-xs sm:text-[13px] font-medium text-white cursor-pointer"
+          </a>
+          <Link
+            to="/post/3"
+            className="glass-pill w-full sm:w-auto rounded-full px-6 py-2.5 text-xs sm:text-[13px] font-medium text-white cursor-pointer text-center"
           >
             Read Featured Story
-          </button>
+          </Link>
         </div>
 
         <div
@@ -254,12 +255,12 @@ export function Footer() {
         </div>
 
         {/* Right: Home page link */}
-        <a
-          href="#hero"
+        <Link
+          to="/"
           className="text-sm font-medium text-zinc-300 hover:text-white decoration-white/30 hover:decoration-white transition"
         >
           Home page
-        </a>
+        </Link>
       </div>
     </footer>
   )

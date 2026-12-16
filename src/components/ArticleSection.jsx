@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import axios from 'axios'
-import { Loader2, Search, X } from 'lucide-react'
+import { Loader2, Search, Sparkles, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -210,14 +211,15 @@ function ArticleSection() {
       <div className="max-w-6xl mx-auto px-6 sm:px-10 py-16 sm:py-20 space-y-14">
         {/* Featured Cinema Story (From Locked Master Mockup) */}
         <div className="scroll-glide" data-glide style={{ '--d': '0ms' }}>
-          <article
-            onMouseMove={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect()
-              event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-              event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
-            }}
-            className="luxury-card group cursor-pointer grid grid-cols-1 lg:grid-cols-12 min-h-100"
-          >
+          <Link to="/post/3" className="block">
+            <article
+              onMouseMove={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect()
+                event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+                event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
+              }}
+              className="luxury-card group cursor-pointer grid grid-cols-1 lg:grid-cols-12 min-h-100"
+            >
             <div className="lg:col-span-7 relative z-10 min-h-65 overflow-hidden">
               <img
                 src="/img-phantom.webp"
@@ -227,9 +229,13 @@ function ArticleSection() {
             </div>
 
             <div className="lg:col-span-5 p-8 sm:p-11 flex flex-col justify-between space-y-6 relative z-10">
-              <div className="flex items-center gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <span className="glass-pill rounded-full px-3.5 py-1 text-amber-200 font-medium">
                   Featured
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[11px] font-medium text-amber-100">
+                  <Sparkles className="w-3 h-3 text-amber-200" />
+                  <span>3D Lab</span>
                 </span>
                 <span className="text-zinc-400">5 min read</span>
               </div>
@@ -250,7 +256,8 @@ function ArticleSection() {
                 </span>
               </div>
             </div>
-          </article>
+            </article>
+          </Link>
         </div>
 
         {/* Filter & Search Header (Apple Sliding Pill + shadcn/ui Input & Select) */}
@@ -422,6 +429,7 @@ function ArticleSection() {
                   style={{ '--d': `${(index % POSTS_PER_PAGE) * 100}ms` }}
                 >
                   <BlogCard
+                    id={post.id}
                     image={post.image}
                     category={post.category}
                     title={post.title}
