@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { AlertDialog } from 'radix-ui'
@@ -162,6 +162,7 @@ function XIcon() {
 }
 
 export function ViewPostPage() {
+  const navigate = useNavigate()
   const { postId } = useParams()
   const [post, setPost] = useState(null)
   const [relatedPosts, setRelatedPosts] = useState([])
@@ -646,6 +647,7 @@ export function ViewPostPage() {
                 <AlertDialog.Action asChild>
                   <button
                     type="button"
+                    onClick={() => navigate('/signup')}
                     className="btn-ivory rounded-full px-8 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     Create account
@@ -657,6 +659,7 @@ export function ViewPostPage() {
                   <AlertDialog.Cancel asChild>
                     <button
                       type="button"
+                      onClick={() => navigate('/login')}
                       className="text-amber-200 hover:text-amber-100 underline underline-offset-4 font-medium cursor-pointer"
                     >
                       Log in
