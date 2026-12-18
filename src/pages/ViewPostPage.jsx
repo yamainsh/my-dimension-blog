@@ -199,7 +199,7 @@ export function ViewPostPage() {
       setNotFound(false)
 
       try {
-        const response = await axios.get('/posts.json', {
+        const response = await axios.get('/data/posts.json', {
           signal: controller.signal,
         })
         const allPosts = Array.isArray(response.data?.posts)
@@ -542,7 +542,7 @@ export function ViewPostPage() {
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-full shrink-0 ring-2 ring-white/20 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
                         <img
-                          src="/profile-oreo.webp"
+                          src="/images/profile/profile-oreo.webp"
                           alt={post.author}
                           className="w-full h-full object-cover object-center"
                         />

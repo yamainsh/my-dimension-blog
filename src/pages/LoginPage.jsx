@@ -93,7 +93,7 @@ export function LoginPage() {
       title: `Welcome back, ${result.user.name}!`,
       description: 'You are now signed in to My-Dimension.',
     })
-    navigate('/')
+    navigate(location.state?.from || '/')
   }
 
   const inputClass = (hasError) =>
@@ -109,10 +109,10 @@ export function LoginPage() {
 
       <main className="relative flex-1 flex items-center justify-center px-5 pt-28 pb-20 overflow-hidden">
         {/* Subtle Cosmic Ambient Glow */}
-        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-130 h-130 rounded-full bg-amber-200/6 blur-3xl" />
+        <div className="auth-glow-enter pointer-events-none absolute top-1/3 left-1/2 w-130 h-130 rounded-full bg-amber-200/6 blur-3xl" />
 
-        <div className="relative z-10 w-full max-w-md luxury-card p-8 sm:p-10 space-y-7">
-          <div className="text-center space-y-2">
+        <div className="auth-card-enter relative z-10 w-full max-w-md luxury-card p-8 sm:p-10 space-y-7">
+          <div className="intro-item text-center space-y-2" style={{ '--intro-d': '90ms' }}>
             <div className="text-[11px] font-medium tracking-[0.24em] uppercase text-amber-200/85">
               Welcome Back
             </div>
@@ -130,7 +130,7 @@ export function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div className="space-y-1.5">
+            <div className="intro-item space-y-1.5" style={{ '--intro-d': '160ms' }}>
               <label
                 htmlFor="login-email"
                 className="block text-xs font-medium text-zinc-300"
@@ -155,7 +155,7 @@ export function LoginPage() {
               )}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="intro-item space-y-1.5" style={{ '--intro-d': '230ms' }}>
               <label
                 htmlFor="login-password"
                 className="block text-xs font-medium text-zinc-300"
@@ -195,7 +195,7 @@ export function LoginPage() {
               )}
             </div>
 
-            <div className="pt-2">
+            <div className="intro-item pt-2" style={{ '--intro-d': '300ms' }}>
               <button
                 type="submit"
                 className="btn-ivory w-full rounded-full py-2.5 text-sm font-semibold cursor-pointer"
@@ -205,7 +205,7 @@ export function LoginPage() {
             </div>
           </form>
 
-          <p className="text-center text-xs text-zinc-400">
+          <p className="intro-item text-center text-xs text-zinc-400" style={{ '--intro-d': '360ms' }}>
             Don&apos;t have an account?{' '}
             <Link
               to="/signup"

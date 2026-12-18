@@ -90,12 +90,12 @@ export function SignUpPage() {
 
       <main className="relative flex-1 flex items-center justify-center px-5 pt-28 pb-20 overflow-hidden">
         {/* Subtle Cosmic Ambient Glow */}
-        <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-130 h-130 rounded-full bg-amber-200/6 blur-3xl" />
+        <div className="auth-glow-enter pointer-events-none absolute top-1/3 left-1/2 w-130 h-130 rounded-full bg-amber-200/6 blur-3xl" />
 
-        <div className="relative z-10 w-full max-w-md luxury-card p-8 sm:p-10">
+        <div className="auth-card-enter relative z-10 w-full max-w-md luxury-card p-8 sm:p-10">
           {registeredUser ? (
             /* Registration Success State */
-            <div className="py-4 text-center space-y-6">
+            <div className="auth-success-pop py-4 text-center space-y-6">
               <div className="mx-auto w-14 h-14 rounded-full bg-amber-200/15 border border-amber-200/40 flex items-center justify-center text-amber-200 shadow-[0_0_28px_rgba(253,230,138,0.28)]">
                 <Check className="w-7 h-7" />
               </div>
@@ -129,7 +129,7 @@ export function SignUpPage() {
           ) : (
             /* Sign Up Form */
             <div className="space-y-7">
-              <div className="text-center space-y-2">
+              <div className="intro-item text-center space-y-2" style={{ '--intro-d': '80ms' }}>
                 <div className="text-[11px] font-medium tracking-[0.24em] uppercase text-amber-200/85">
                   Join My-Dimension
                 </div>
@@ -137,7 +137,7 @@ export function SignUpPage() {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                <div className="space-y-1.5">
+                <div className="intro-item space-y-1.5" style={{ '--intro-d': '130ms' }}>
                   <label
                     htmlFor="signup-name"
                     className="block text-xs font-medium text-zinc-300"
@@ -158,7 +158,7 @@ export function SignUpPage() {
                   )}
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="intro-item space-y-1.5" style={{ '--intro-d': '180ms' }}>
                   <label
                     htmlFor="signup-username"
                     className="block text-xs font-medium text-zinc-300"
@@ -179,7 +179,7 @@ export function SignUpPage() {
                   )}
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="intro-item space-y-1.5" style={{ '--intro-d': '230ms' }}>
                   <label
                     htmlFor="signup-email"
                     className="block text-xs font-medium text-zinc-300"
@@ -200,7 +200,7 @@ export function SignUpPage() {
                   )}
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="intro-item space-y-1.5" style={{ '--intro-d': '280ms' }}>
                   <label
                     htmlFor="signup-password"
                     className="block text-xs font-medium text-zinc-300"
@@ -235,7 +235,7 @@ export function SignUpPage() {
                   )}
                 </div>
 
-                <div className="pt-2">
+                <div className="intro-item pt-2" style={{ '--intro-d': '330ms' }}>
                   <button
                     type="submit"
                     className="btn-ivory w-full rounded-full py-2.5 text-sm font-semibold cursor-pointer"
@@ -245,7 +245,7 @@ export function SignUpPage() {
                 </div>
               </form>
 
-              <p className="text-center text-xs text-zinc-400">
+              <p className="intro-item text-center text-xs text-zinc-400" style={{ '--intro-d': '390ms' }}>
                 Already have an account?{' '}
                 <Link
                   to="/login"
