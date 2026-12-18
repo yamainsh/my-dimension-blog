@@ -39,9 +39,14 @@ A minimalist, cinematic personal blog platform exploring astronomy, cosmology, s
 ```text
 my-dimension-blog/
 ├── public/
-│   ├── posts.json                       # 18 Space & Time articles (ISO dates, markdown content, inline figures & 3D lab tags)
-│   ├── img-*.webp                       # 18 unique optimized WebP space/JWST images
-│   └── profile-oreo.webp
+│   ├── favicon.svg
+│   ├── data/
+│   │   └── posts.json                   # 18 Space & Time articles (ISO dates, markdown content, inline figures & 3D lab tags)
+│   └── images/
+│       ├── articles/
+│       │   └── img-*.webp               # 18 unique optimized WebP space/JWST images
+│       └── profile/
+│           └── profile-oreo.webp
 ├── src/
 │   ├── pages/
 │   │   ├── HomePage.jsx                 # Landing page (/) with hash scroll support
