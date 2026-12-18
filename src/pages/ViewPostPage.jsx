@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
+import { toast } from 'sonner'
 import { AlertDialog } from 'radix-ui'
 import {
   ArrowLeft,
@@ -242,9 +243,38 @@ export function ViewPostPage() {
     try {
       await navigator.clipboard.writeText(window.location.href)
       setCopied(true)
+      toast.custom(
+        (id) => (
+          <div className="font-sans w-96 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/12 bg-zinc-950/92 backdrop-blur-2xl px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_50px_rgba(0,0,0,0.9)] flex items-center gap-3.5">
+            <div className="w-8 h-8 rounded-full shrink-0 bg-amber-200/15 border border-amber-200/35 flex items-center justify-center text-amber-200 shadow-[0_0_16px_rgba(253,230,138,0.22)]">
+              <Check className="w-4 h-4" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="section-heading text-[13px] font-semibold text-white tracking-tight">
+                Copied!
+              </div>
+              <p className="text-xs font-light text-zinc-400 tracking-normal leading-snug mt-0.5">
+                This article has been copied to your clipboard.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => toast.dismiss(id)}
+              aria-label="Close notification"
+              className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ),
+        { duration: 3000 },
+      )
       setTimeout(() => setCopied(false), 2000)
     } catch {
       setCopied(false)
+      toast.error('Copy failed', {
+        description: 'Unable to copy link to clipboard.',
+      })
     }
   }
 
@@ -258,7 +288,6 @@ export function ViewPostPage() {
   }
 
   const shareUrl = typeof window !== 'undefined' ? encodeURIComponent(window.location.href) : ''
-  const shareTitle = encodeURIComponent(post?.title || 'My-Dimension Blog')
 
   return (
     <div className="min-h-screen flex flex-col bg-black text-[#F5F5F7]">
@@ -276,13 +305,10 @@ export function ViewPostPage() {
         <main className="flex-1 w-full max-w-6xl mx-auto px-6 sm:px-10 pt-32 pb-20">
           <div
             role="status"
-            aria-live="polite"
-            className="luxury-card py-28 flex flex-col items-center justify-center gap-3.5 text-zinc-300"
+            aria-label="กำลังโหลดบทความ"
+            className="luxury-card py-28 flex items-center justify-center"
           >
-            <Loader2 className="w-7 h-7 animate-spin text-amber-200" />
-            <span className="text-sm font-light tracking-wide text-zinc-300">
-              Loading...
-            </span>
+            <Loader2 className="w-6 h-6 animate-spin text-amber-200" />
           </div>
         </main>
       ) : (
@@ -415,7 +441,7 @@ export function ViewPostPage() {
 
                       <div className="flex items-center gap-2">
                         <a
-                          href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
+                          href={`https://www.facebook.com/share.php?u=${shareUrl}`}
                           target="_blank"
                           rel="noreferrer"
                           aria-label="Share on Facebook"
@@ -433,7 +459,7 @@ export function ViewPostPage() {
                           <LinkedInIcon />
                         </a>
                         <a
-                          href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
+                          href={`https://www.twitter.com/share?&url=${shareUrl}`}
                           target="_blank"
                           rel="noreferrer"
                           aria-label="Share on X"
