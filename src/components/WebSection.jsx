@@ -92,11 +92,7 @@ export function NavBar() {
   const handleAdminPanelClick = () => {
     setUserMenuOpen(false)
     setMobileMenuOpen(false)
-    showObsidianToast({
-      title: 'Admin Panel',
-      description: 'ระบบจัดการบทความสำหรับผู้ดูแลกำลังเตรียมเปิดใช้งานในบทถัดไป',
-      variant: 'info',
-    })
+    navigate('/admin/articles')
   }
 
   const renderNotificationPanel = (alignClass = 'right-0') => (

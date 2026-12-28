@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { Loader2, Search, Sparkles, X } from 'lucide-react'
@@ -10,10 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useBlogData } from '@/context/useBlogData'
 import { BlogCard } from './BlogCard'
 
 const POSTS_ENDPOINT = '/data/posts.json'
-const CATEGORIES = ['All', 'Space & Time', 'Engineering', 'Design']
 const POSTS_PER_PAGE = 6
 const SIMULATED_NETWORK_DELAY_MS = 260
 
@@ -42,6 +42,19 @@ const waitWithSignal = (ms, signal) =>
   })
 
 function ArticleSection() {
+  const {
+    articles: storeArticles,
+    categories: storeCategories,
+    isLoadingArticles,
+  } = useBlogData()
+  const publishedStorePosts = useMemo(
+    () => storeArticles.filter((post) => post.status !== 'draft'),
+    [storeArticles],
+  )
+  const dynamicCategories = useMemo(
+    () => ['All', ...storeCategories.map((c) => c.name)],
+    [storeCategories],
+  )
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedKeyword, setDebouncedKeyword] = useState('')
@@ -103,11 +116,14 @@ function ArticleSection() {
       }
 
       try {
-        const response = await axios.get(POSTS_ENDPOINT, {
-          params: { keyword: debouncedKeyword },
-          signal: controller.signal,
-        })
-        const allPosts = Array.isArray(response.data?.posts) ? response.data.posts : []
+        let allPosts = publishedStorePosts
+        if (isLoadingArticles || allPosts.length === 0) {
+          const response = await axios.get(POSTS_ENDPOINT, {
+            params: { keyword: debouncedKeyword },
+            signal: controller.signal,
+          })
+          allPosts = Array.isArray(response.data?.posts) ? response.data.posts : []
+        }
         const q = debouncedKeyword.toLowerCase()
         const matched = allPosts
           .filter(
@@ -126,7 +142,7 @@ function ArticleSection() {
 
     fetchSuggestions()
     return () => controller.abort()
-  }, [debouncedKeyword])
+  }, [debouncedKeyword, publishedStorePosts, isLoadingArticles])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -151,15 +167,19 @@ function ArticleSection() {
           params.keyword = debouncedKeyword
         }
 
-        const [response] = await Promise.all([
-          axios.get(POSTS_ENDPOINT, {
-            params,
-            signal: controller.signal,
-          }),
-          waitWithSignal(SIMULATED_NETWORK_DELAY_MS, controller.signal),
-        ])
-
-        const allPosts = Array.isArray(response.data?.posts) ? response.data.posts : []
+        let allPosts = publishedStorePosts
+        if (isLoadingArticles || allPosts.length === 0) {
+          const [response] = await Promise.all([
+            axios.get(POSTS_ENDPOINT, {
+              params,
+              signal: controller.signal,
+            }),
+            waitWithSignal(SIMULATED_NETWORK_DELAY_MS, controller.signal),
+          ])
+          allPosts = Array.isArray(response.data?.posts) ? response.data.posts : []
+        } else {
+          await waitWithSignal(SIMULATED_NETWORK_DELAY_MS, controller.signal)
+        }
         const normalizedKeyword = debouncedKeyword.toLowerCase()
 
         const matchedPosts = allPosts.filter((post) => {
@@ -206,7 +226,14 @@ function ArticleSection() {
 
     fetchPosts()
     return () => controller.abort()
-  }, [selectedCategory, debouncedKeyword, page, retryCount])
+  }, [
+    selectedCategory,
+    debouncedKeyword,
+    page,
+    retryCount,
+    publishedStorePosts,
+    isLoadingArticles,
+  ])
 
   useEffect(() => {
     const syncSlider = () => {
@@ -344,7 +371,7 @@ function ArticleSection() {
                   opacity: sliderStyle.ready ? 1 : 0,
                 }}
               />
-              {CATEGORIES.map((category) => {
+              {dynamicCategories.map((category) => {
                 const isActive = selectedCategory === category
                 return (
                   <button
@@ -528,7 +555,7 @@ function ArticleSection() {
                   align="start"
                   className="bg-zinc-950 border-white/10 text-white rounded-2xl p-1.5"
                 >
-                  {CATEGORIES.map((category) => (
+                  {dynamicCategories.map((category) => (
                     <SelectItem
                       key={category}
                       value={category}

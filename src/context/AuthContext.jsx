@@ -14,6 +14,7 @@ const DEFAULT_USERS = [
     password: 'password123',
     avatar: '/images/profile/profile-oreo.webp',
     role: 'admin',
+    bio: 'นักสำรวจขอบฟ้าเหตุการณ์ นักออกแบบประสบการณ์ดิจิทัล และผู้หลงใหลในดาราศาสตร์ กาลเวลา และสถาปัตยกรรมซอฟต์แวร์ยุคใหม่',
   },
 ]
 
@@ -54,6 +55,11 @@ const normalizeUser = (user) => ({
   ...user,
   avatar: user.avatar ?? (user.email === 'oreo@dimension.blog' ? '/images/profile/profile-oreo.webp' : ''),
   role: user.role ?? (user.email === 'oreo@dimension.blog' ? 'admin' : 'member'),
+  bio:
+    user.bio ??
+    (user.email === 'oreo@dimension.blog'
+      ? 'นักสำรวจขอบฟ้าเหตุการณ์ นักออกแบบประสบการณ์ดิจิทัล และผู้หลงใหลในดาราศาสตร์ กาลเวลา และสถาปัตยกรรมซอฟต์แวร์ยุคใหม่'
+      : ''),
 })
 
 const loadUsers = () => {
@@ -175,6 +181,7 @@ export function AuthProvider({ children }) {
       email: matched.email,
       avatar: matched.avatar || '',
       role: matched.role || 'member',
+      bio: matched.bio || '',
     }
     setCurrentUser(sessionUser)
     persist(SESSION_STORAGE_KEY, sessionUser)
@@ -187,7 +194,7 @@ export function AuthProvider({ children }) {
     persist(SESSION_STORAGE_KEY, null)
   }
 
-  const updateProfile = ({ name, username, avatar }) => {
+  const updateProfile = ({ name, username, avatar, bio }) => {
     if (!currentUser) {
       return { ok: false, field: 'form', message: 'กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูล' }
     }
@@ -214,6 +221,7 @@ export function AuthProvider({ children }) {
             name: trimmedName,
             username: trimmedUsername,
             avatar: avatar ?? u.avatar ?? '',
+            bio: bio !== undefined ? bio.trim() : u.bio || '',
           }
         : u,
     )
@@ -223,6 +231,7 @@ export function AuthProvider({ children }) {
       name: trimmedName,
       username: trimmedUsername,
       avatar: avatar ?? currentUser.avatar ?? '',
+      bio: bio !== undefined ? bio.trim() : currentUser.bio || '',
     }
 
     setUsers(nextUsers)
