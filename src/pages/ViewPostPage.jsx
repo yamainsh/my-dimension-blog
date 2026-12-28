@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { Footer, NavBar } from '@/components/WebSection'
 import { BlogCard } from '@/components/BlogCard'
+import { useBlogData } from '@/context/useBlogData'
+import { getLabPresetById, resolveMediaUrl } from '@/lib/inlineMedia'
 import { NotFoundPage } from './NotFoundPage'
 
 const InteractiveSpaceLab = lazy(() => import('@/components/three/InteractiveSpaceLab'))
@@ -84,24 +86,51 @@ const parseArticleSections = (content) => {
   return sections
 }
 
+const LAB_CATEGORY_BY_TOKEN = {
+  spacetime: 'Space & Time',
+  optics: 'Engineering',
+  galaxy: 'Design',
+}
+
 const renderSectionItems = (items) =>
   items.map((item, idx) => {
-    if (item.type === 'lab' && item.name === 'event-horizon') {
-      return (
-        <Suspense
-          key={idx}
-          fallback={
-            <div className="luxury-card h-64 flex items-center justify-center text-xs text-zinc-400">
-              Loading 3D Escape Lab...
-            </div>
-          }
-        >
-          <EventHorizonEscapeLab />
-        </Suspense>
-      )
+    if (item.type === 'lab') {
+      const preset = getLabPresetById(item.name)
+      const engine = preset?.engine || item.name
+
+      if (engine === 'event-horizon') {
+        return (
+          <Suspense
+            key={idx}
+            fallback={
+              <div className="luxury-card h-64 flex items-center justify-center text-xs text-zinc-400">
+                Loading 3D Escape Lab...
+              </div>
+            }
+          >
+            <EventHorizonEscapeLab />
+          </Suspense>
+        )
+      }
+
+      if (LAB_CATEGORY_BY_TOKEN[engine]) {
+        return (
+          <Suspense
+            key={idx}
+            fallback={
+              <div className="luxury-card h-64 flex items-center justify-center text-xs text-zinc-400">
+                Loading Interactive 3D Lab...
+              </div>
+            }
+          >
+            <InteractiveSpaceLab category={LAB_CATEGORY_BY_TOKEN[engine]} />
+          </Suspense>
+        )
+      }
     }
 
     if (item.type === 'image') {
+      const resolvedSrc = resolveMediaUrl(item.src)
       return (
         <figure
           key={idx}
@@ -109,7 +138,7 @@ const renderSectionItems = (items) =>
         >
           <div className="relative h-44 sm:h-52 w-full overflow-hidden">
             <img
-              src={item.src}
+              src={resolvedSrc}
               alt={item.alt}
               loading="lazy"
               decoding="async"
@@ -164,6 +193,7 @@ function XIcon() {
 export function ViewPostPage() {
   const navigate = useNavigate()
   const { postId } = useParams()
+  const { articles: storeArticles, isLoadingArticles } = useBlogData()
   const [post, setPost] = useState(null)
   const [relatedPosts, setRelatedPosts] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -198,6 +228,30 @@ export function ViewPostPage() {
       setIsLoading(true)
       setNotFound(false)
 
+      const numericId = Number(postId)
+      if (!isLoadingArticles && storeArticles.length > 0) {
+        const matched = storeArticles.find((item) => Number(item.id) === numericId)
+        if (!matched) {
+          setPost(null)
+          setRelatedPosts([])
+          setNotFound(true)
+        } else {
+          setPost(matched)
+          const publishedOthers = storeArticles.filter(
+            (item) => Number(item.id) !== matched.id && item.status !== 'draft',
+          )
+          const sameCategory = publishedOthers.filter(
+            (item) => item.category === matched.category,
+          )
+          const others = publishedOthers.filter(
+            (item) => item.category !== matched.category,
+          )
+          setRelatedPosts([...sameCategory, ...others].slice(0, 3))
+        }
+        setIsLoading(false)
+        return
+      }
+
       try {
         const response = await axios.get('/data/posts.json', {
           signal: controller.signal,
@@ -205,7 +259,6 @@ export function ViewPostPage() {
         const allPosts = Array.isArray(response.data?.posts)
           ? response.data.posts
           : []
-        const numericId = Number(postId)
         const matched = allPosts.find((item) => item.id === numericId)
 
         if (!matched) {
@@ -236,7 +289,7 @@ export function ViewPostPage() {
 
     fetchPost()
     return () => controller.abort()
-  }, [postId])
+  }, [postId, storeArticles, isLoadingArticles])
 
   const sections = useMemo(() => parseArticleSections(post?.content), [post?.content])
 
